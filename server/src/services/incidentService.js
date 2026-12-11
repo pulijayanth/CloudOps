@@ -30,7 +30,7 @@ async function getIncident(id, user) {
 }
 
 async function createIncident(data, user) {
-  if (data.assignedTo && !(await User.exists({ _id: data.assignedTo }))) {
+  if (data.assignedTo && !(await User.exists({ _id: data.assignedTo, role: 'developer' }))) {
     throw new HttpError('Assigned user was not found.', 404);
   }
   return Incident.create({
@@ -45,7 +45,7 @@ async function updateIncident(id, data, user) {
   if (data.assignedTo !== undefined && user.role !== 'admin') {
     throw new HttpError('Only admins can change incident assignment.', 403);
   }
-  if (data.assignedTo && !(await User.exists({ _id: data.assignedTo }))) {
+  if (data.assignedTo && !(await User.exists({ _id: data.assignedTo, role: 'developer' }))) {
     throw new HttpError('Assigned user was not found.', 404);
   }
   const fromStatus = incident.status;
