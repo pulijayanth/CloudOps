@@ -79,9 +79,14 @@ npm run dev
 
 Open <http://localhost:5173>. The API health endpoint is <http://localhost:5000/api/health>.
 
-## Screenshots or demonstration
+## demonstration
 
-[Watch the CloudOps demonstration](https://github.com/pulijayanth/CloudOps/releases/tag/demo-v1)
+[Watch the CloudOps demonstration]
+
+
+https://github.com/user-attachments/assets/4cf78d14-b2d1-4235-85dd-2e027c558ef7
+
+
 
 ## Code0 experience
 
