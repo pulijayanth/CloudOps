@@ -1,0 +1,108 @@
+{
+  "info": {
+    "_postman_id": "9d937a80-72f3-46a4-a73b-a4407645a0d1",
+    "name": "CloudOps API",
+    "description": "Local API checks for authentication, incidents, and deployment records. Keep credentials in local Postman variables; never export populated secrets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "incidentId", "value": "" },
+    { "key": "deploymentId", "value": "" },
+    { "key": "failedDeploymentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Admin login",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Login succeeds', function () { pm.response.to.have.status(200); });", "const body = pm.response.json();", "if (body.data && body.data.token) pm.collectionVariables.set('token', body.data.token);"] } }],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "List incidents",
+      "request": { "method": "GET", "url": "{{baseUrl}}/incidents" }
+    },
+    {
+      "name": "Create incident",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Incident created', function () { pm.response.to.have.status(201); });", "const body = pm.response.json();", "if (body.data && body.data.incident) pm.collectionVariables.set('incidentId', body.data.incident._id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Postman test incident\",\n  \"description\": \"Temporary record for testing the incident API workflow.\",\n  \"service\": \"Payments API\",\n  \"priority\": \"high\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/incidents"
+      }
+    },
+    {
+      "name": "Get test incident",
+      "request": { "method": "GET", "url": "{{baseUrl}}/incidents/{{incidentId}}" }
+    },
+    {
+      "name": "Move incident to in progress",
+      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/incidents/{{incidentId}}" }
+    },
+    {
+      "name": "Resolve test incident",
+      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"resolved\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/incidents/{{incidentId}}" }
+    },
+    {
+      "name": "Close test incident",
+      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"closed\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/incidents/{{incidentId}}" }
+    },
+    {
+      "name": "List deployments",
+      "request": { "method": "GET", "url": "{{baseUrl}}/deployments" }
+    },
+    {
+      "name": "Create in-progress deployment",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Deployment created', function () { pm.response.to.have.status(201); });", "const body = pm.response.json();", "if (body.data && body.data.deployment) pm.collectionVariables.set('deploymentId', body.data.deployment._id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"service\": \"Payments API\",\n  \"version\": \"v1.0.0-postman\",\n  \"environment\": \"staging\",\n  \"status\": \"in_progress\",\n  \"commitHash\": \"abc1234\",\n  \"notes\": \"Temporary Postman workflow check.\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/deployments"
+      }
+    },
+    {
+      "name": "Complete test deployment",
+      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"successful\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/deployments/{{deploymentId}}" }
+    },
+    {
+      "name": "Create failed deployment",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Failed deployment recorded', function () { pm.response.to.have.status(201); });", "const body = pm.response.json();", "if (body.data && body.data.deployment) pm.collectionVariables.set('failedDeploymentId', body.data.deployment._id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"service\": \"Payments API\",\n  \"version\": \"v1.0.0-postman-failed\",\n  \"environment\": \"staging\",\n  \"status\": \"failed\",\n  \"failureReason\": \"Temporary validation record; delete after testing.\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/deployments"
+      }
+    },
+    {
+      "name": "Delete test incident (admin)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/incidents/{{incidentId}}" }
+    },
+    {
+      "name": "Delete test deployment (admin)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/deployments/{{deploymentId}}" }
+    },
+    {
+      "name": "Delete failed deployment (admin)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/deployments/{{failedDeploymentId}}" }
+    }
+  ]
+}

@@ -4,3 +4,7 @@ client/dist/
 server/.env
 .github/modernize/.runtime/
 
+# Local Copilot and npm tooling
+.copilot-cache/
+.npm-cache/
+.npm-global/
