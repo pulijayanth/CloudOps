@@ -4,14 +4,24 @@ CloudOps is a MERN application for tracking incidents and deployment records. It
 
 The app records information entered by its users. It does not connect to AWS or Azure to monitor services or run deployments.
 
-## Features
+## Features and Functionality 
+ 
+- Register and sign in with JWT authentication.
+- Create incidents with a service, description, priority, status, creator, and assignee.
+- Move incidents through their status workflow and keep an activity history.
+- Let administrators assign or reassign incidents in the interface.
+- Record deployments and their environment, version, outcome, notes, and optional commit hash.
+- Track failed deployments with a required failure reason.
+- View a dashboard with incident counts, a status chart, recent incidents, and deployment success rate.
+- Validate input and show loading, empty, and error states.
 
-- Register and sign in with a developer or administrator account.
-- Create incidents and track their priority, status, owner, and activity history.
-- Let administrators assign incidents and manage records.
-- Record deployments in development, staging, or production, including successful or failed outcomes.
-- View dashboard summaries and incident charts calculated from API data.
-- Validate API input and show loading, empty, and error states in the interface.
+## Roles and access
+
+**Developer accounts** are created through public registration. Developers can create incidents and deployments. They can view incidents they created or were assigned and update incidents they can access. They can view deployment records and update deployments they recorded. They cannot assign incidents or delete records.
+
+**Administrator accounts** are created with the `npm run admin:create` script. Admins can view all incidents, assign or reassign incidents, reopen closed incidents, and delete incident or deployment records. Admins can update any deployment.
+
+All signed-in users can view deployment records. The server enforces these permissions even if a request is sent outside the React interface.
 
 ## Technologies
 
